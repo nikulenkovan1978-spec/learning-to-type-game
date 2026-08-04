@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#526dff">
+  <title>Мастерская роботов</title>
+  <style>
+    :root {
+      --background: #f3f8ff;
+      --panel: #ffffff;
+      --primary: #526dff;
+      --primary-dark: #354dcc;
+      --secondary: #ffb84d;
+      --success: #218c50;
+      --error: #d94c4c;
+      --text: #26324b;
+      --muted: #637391;
+      --line: #dbe5f5;
+      --shadow: 0 14px 35px rgba(53, 77, 145, 0.14);
+      font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+      color: var(--text);
+      background: var(--background);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 184, 77, 0.22) 0 70px, transparent 72px),
+        radial-gradient(circle at 88% 12%, rgba(82, 109, 255, 0.16) 0 105px, transparent 107px),
+        linear-gradient(180deg, #f8fbff 0%, var(--background) 100%);
+      font-size: 18px;
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      min-height: 50px;
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 4px solid #152a78;
+      outline-offset: 3px;
+    }
+
+    button:active { transform: translateY(2px); }
+    button:disabled { cursor: default; opacity: 0.64; }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 62px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: var(--primary-dark);
+      font-size: clamp(1.15rem, 3vw, 1.55rem);
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 7px 0 var(--primary-dark);
+    }
+
+    .top-actions { display: flex; gap: 10px; }
+
+    .icon-button, .secondary-button {
+      padding: 10px 16px;
+      border: 2px solid var(--line);
+      background: white;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: screen-in 0.35s ease-out both; }
+
+    .panel {
+      border: 1px solid rgba(139, 158, 195, 0.18);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow);
+    }
+
+    .start-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr);
+      min-height: 610px;
+      overflow: hidden;
+    }
+
+    .start-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(34px, 7vw, 76px);
+    }
+
+    .eyebrow {
+      align-self: flex-start;
+      margin: 0 0 14px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: #fff1d8;
+      color: #85560c;
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { overflow-wrap: anywhere; }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.35rem, 7vw, 4.8rem);
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+    }
+
+    .lead {
+      max-width: 570px;
+      margin: 24px 0 30px;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2.3vw, 1.35rem);
+      line-height: 1.5;
+    }
+
+    .language-picker { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .language-button, .primary-button {
+      padding: 14px 24px;
+      background: var(--primary);
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 7px 0 var(--primary-dark);
+      transition: filter 0.15s, transform 0.15s;
+    }
+
+    .language-button:nth-child(2) {
+      background: var(--secondary);
+      color: #573706;
+      box-shadow: 0 7px 0 #cf8520;
+    }
+
+    .language-button:hover, .primary-button:hover { filter: brightness(1.06); transform: translateY(-2px); }
+
+    .start-visual {
+      position: relative;
+      display: grid;
+      min-height: 470px;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(145deg, #637bff, #354dcc);
+    }
+
+    .start-visual::before, .start-visual::after {
+      position: absolute;
+      border: 5px dashed rgba(255, 255, 255, 0.21);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .start-visual::before { width: 460px; height: 460px; }
+    .start-visual::after { width: 320px; height: 320px; }
+
+    .spark {
+      position: absolute;
+      z-index: 2;
+      font-size: 2rem;
+      animation: float 2.8s ease-in-out infinite;
+    }
+
+    .spark-one { top: 17%; left: 15%; }
+    .spark-two { right: 16%; bottom: 21%; animation-delay: -1.2s; }
+
+    .section-heading { margin: 22px 0 26px; text-align: center; }
+    .section-heading h2 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); }
+    .section-heading p { margin: 10px 0 0; color: var(--muted); }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .theme-card {
+      display: flex;
+      min-height: 240px;
+      padding: 24px 18px 20px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border: 3px solid transparent;
+      background: white;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      transition: transform 0.18s, border-color 0.18s;
+    }
+
+    .theme-card:hover { transform: translateY(-7px); border-color: var(--primary); }
+    .theme-icon { font-size: 4rem; filter: drop-shadow(0 7px 8px rgba(38, 50, 75, 0.14)); }
+    .theme-name { font-size: 1.2rem; font-weight: 900; }
+    .theme-go { color: var(--primary-dark); font-weight: 800; }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 18px 22px;
+    }
+
+    .game-topic { margin: 0; font-size: clamp(1.35rem, 3vw, 2rem); }
+    .game-progress { min-width: 250px; text-align: right; }
+    .progress-label { display: block; margin-bottom: 7px; font-weight: 900; }
+    .stars { letter-spacing: 0.1em; white-space: nowrap; }
+
+    .progress-track {
+      height: 12px;
+      margin-top: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e8edf8;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--secondary), #ffd966);
+      transition: width 0.45s ease;
+    }
+
+    .game-layout { display: grid; grid-template-columns: minmax(310px, 0.82fr) minmax(0, 1.18fr); gap: 18px; }
+    .robot-panel { display: flex; min-height: 610px; padding: 28px; flex-direction: column; align-items: center; justify-content: center; }
+    .robot-label { margin: 0 0 10px; color: var(--muted); font-weight: 800; }
+    .robot-stage { position: relative; display: grid; width: min(100%, 420px); min-height: 410px; place-items: center; }
+    .robot-stage::after {
+      position: absolute;
+      right: 7%;
+      bottom: 7%;
+      left: 7%;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(38, 50, 75, 0.12);
+      content: "";
+      filter: blur(4px);
+    }
+
+    .robot {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 360px);
+      overflow: visible;
+      filter: drop-shadow(0 14px 8px rgba(38, 50, 75, 0.13));
+    }
+
+    .robot-part {
+      opacity: 0.13;
+      transform: scale(0.98);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.3s ease;
+    }
+
+    .robot-part.built { opacity: 1; animation: part-in 0.6s cubic-bezier(.2, 1.4, .5, 1) both; }
+    .robot.complete { animation: happy-dance 1.5s ease-in-out 2; }
+    .robot.complete .right-arm { transform-origin: 196px 161px; animation: wave 0.65s ease-in-out 4 alternate; }
+    .robot.complete .robot-eye { animation: blink 2.2s ease-in-out infinite; }
+
+    .play-panel { min-width: 0; padding: clamp(22px, 4vw, 42px); text-align: center; }
+    .word-icon { display: block; min-height: 80px; font-size: 4.4rem; line-height: 1; }
+
+    .word-display {
+      min-height: 68px;
+      margin: 8px 0 18px;
+      font-size: clamp(2.25rem, 7vw, 3.7rem);
+      font-weight: 900;
+      letter-spacing: 0.035em;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .typed-part { color: var(--success); }
+    .remaining-part { color: var(--primary-dark); }
+    .typing-label { display: block; margin-bottom: 9px; font-weight: 800; }
+
+    .typing-input {
+      width: min(100%, 500px);
+      height: 66px;
+      padding: 8px 18px;
+      border: 4px solid #b8c8e6;
+      border-radius: 18px;
+      background: #fbfdff;
+      color: var(--text);
+      font-size: 1.65rem;
+      font-weight: 900;
+      text-align: center;
+      text-transform: lowercase;
+      caret-color: var(--primary);
+    }
+
+    .typing-input:focus { border-color: var(--primary); }
+    .typing-input.input-error { border-color: var(--error); background: #fff3f3; animation: shake 0.32s ease-in-out; }
+    .feedback { min-height: 32px; margin: 11px 0 5px; color: var(--muted); font-weight: 900; }
+    .feedback.success { color: var(--success); }
+    .feedback.error { color: var(--error); }
+    .hint-output { min-height: 31px; margin: 0 0 12px; color: #7a4b00; font-weight: 900; }
+
+    .helper-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .hint-button { padding: 10px 18px; background: #fff0ce; color: #754900; font-weight: 900; }
+
+    .keyboard { display: flex; width: 100%; flex-direction: column; gap: 7px; }
+    .keyboard-row { display: flex; justify-content: center; gap: 5px; }
+
+    .key {
+      min-width: 0;
+      min-height: 45px;
+      padding: 4px;
+      flex: 0 1 44px;
+      border: 1px solid #bdcbe3;
+      border-bottom-width: 4px;
+      border-radius: 10px;
+      background: #eef3fb;
+      color: var(--text);
+      font-size: clamp(0.72rem, 2vw, 1rem);
+      font-weight: 900;
+      transition: 0.1s;
+    }
+
+    .key.active { transform: translateY(3px); border-bottom-width: 1px; background: #dbe3ff; }
+    .key.next-key { border-color: #d88814; background: #ffe7ad; box-shadow: 0 0 0 3px rgba(255, 184, 77, 0.3); }
+    .key.backspace { flex-basis: 70px; color: var(--primary-dark); }
+
+    .result-panel { position: relative; max-width: 880px; margin: 0 auto; padding: clamp(28px, 6vw, 58px); overflow: hidden; text-align: center; }
+    .result-panel h2 { margin: 4px 0 10px; font-size: clamp(2.3rem, 6vw, 4rem); }
+    .result-panel > p { color: var(--muted); font-size: 1.15rem; }
+    .result-robot { width: min(290px, 80%); margin: -8px auto -20px; }
+
+    .result-stats {
+      display: grid;
+      max-width: 560px;
+      margin: 20px auto;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat { padding: 14px 10px; border-radius: 18px; background: #f1f5fc; }
+    .stat-value { display: block; color: var(--primary-dark); font-size: 1.45rem; font-weight: 900; }
+    .stat-label { display: block; margin-top: 3px; color: var(--muted); font-size: 0.82rem; }
+    .badge { display: inline-block; margin: 4px 0 22px; padding: 11px 18px; border-radius: 999px; background: #fff0ce; color: #704500; font-weight: 900; }
+    .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .confetti-piece { position: absolute; top: -20px; width: 12px; height: 22px; border-radius: 4px; animation: confetti-fall 2.5s linear infinite; }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    @keyframes screen-in { from { opacity: 0; transform: translateY(12px); } }
+    @keyframes part-in { 0% { opacity: 0; transform: scale(0) rotate(-16deg); } 70% { filter: brightness(1.25); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes happy-dance { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-9px) rotate(-2deg); } 75% { transform: translateY(-9px) rotate(2deg); } }
+    @keyframes wave { from { transform: rotate(0); } to { transform: rotate(-24deg); } }
+    @keyframes blink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.12); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-7px); } 70% { transform: translateX(7px); } }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-13px) rotate(5deg); } }
+    @keyframes confetti-fall { to { transform: translateY(720px) rotate(720deg); } }
+
+    @media (max-width: 980px) {
+      .theme-grid { grid-template-columns: repeat(3, 1fr); }
+      .game-layout { grid-template-columns: 1fr; }
+      .robot-panel { min-height: auto; }
+      .robot-stage { min-height: 330px; }
+      .robot { width: 300px; }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell { width: min(100% - 20px, 650px); padding-top: 10px; }
+      .topbar { margin-bottom: 10px; }
+      .brand-text { display: none; }
+      .start-layout { grid-template-columns: 1fr; }
+      .start-copy { padding: 36px 24px 42px; text-align: center; }
+      .eyebrow { align-self: center; }
+      .language-picker { justify-content: center; }
+      .start-visual { min-height: 390px; grid-row: 1; }
+      .theme-grid { grid-template-columns: repeat(2, 1fr); }
+      .game-header { align-items: flex-start; flex-direction: column; }
+      .game-progress { width: 100%; min-width: 0; text-align: left; }
+      .robot-panel { padding: 12px 20px; }
+      .robot-stage { min-height: 275px; }
+      .robot { width: 245px; }
+      .play-panel { padding: 22px 12px; }
+      .result-stats { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 430px) {
+      body { font-size: 16px; }
+      .top-actions .button-text { display: none; }
+      .icon-button { width: 50px; padding: 8px; }
+      .theme-grid { grid-template-columns: 1fr; }
+      .theme-card { min-height: 180px; }
+      .key { min-height: 41px; padding: 2px; font-size: 0.7rem; }
+      .keyboard-row { gap: 2px; }
+      .word-display { font-size: clamp(1.9rem, 12vw, 3rem); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <p class="brand"><span class="brand-mark" aria-hidden="true">⚙</span><span class="brand-text" data-i18n="brand">Мастерская роботов</span></p>
+      <div class="top-actions">
+        <button class="icon-button" id="homeButton" type="button" aria-label="На главный экран" hidden>🏠 <span class="button-text" data-i18n="home">Главная</span></button>
+        <button class="icon-button" id="soundButton" type="button" aria-label="Выключить звук">🔊 <span class="button-text" data-i18n="soundOn">Звук</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen active" id="startScreen" aria-labelledby="startTitle">
+        <div class="panel start-layout">
+          <div class="start-copy">
+            <p class="eyebrow">Игра для тренировки печати</p>
+            <h1 id="startTitle">Мастерская<br>роботов</h1>
+            <p class="lead">Печатай слова и собирай своего робота!<br><span lang="en">Type the words and build your robot!</span></p>
+            <div class="language-picker" aria-label="Выберите язык / Choose a language">
+              <button class="language-button" type="button" data-language="ru">🇷🇺 Русский</button>
+              <button class="language-button" type="button" data-language="en">🇬🇧 English</button>
+            </div>
+          </div>
+          <div class="start-visual" aria-hidden="true">
+            <span class="spark spark-one">⚡</span>
+            <div id="startRobot"></div>
+            <span class="spark spark-two">🔧</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="themeScreen" aria-labelledby="themeTitle">
+        <div class="section-heading">
+          <h2 id="themeTitle">Выбери тему</h2>
+          <p data-i18n="themeSubtitle">Какие слова будем тренировать?</p>
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </section>
+
+      <section class="screen" id="gameScreen" aria-labelledby="gameTopic">
+        <div class="panel game-header">
+          <h2 class="game-topic" id="gameTopic"></h2>
+          <div class="game-progress">
+            <span class="progress-label" id="progressLabel">Слово 1 из 6</span>
+            <span class="stars" id="stars" aria-hidden="true">☆☆☆☆☆☆</span>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progressTrack">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-layout">
+          <section class="panel robot-panel" aria-labelledby="robotLabel">
+            <p class="robot-label" id="robotLabel">Твой робот: 0 из 6 деталей</p>
+            <div class="robot-stage" id="gameRobot"></div>
+          </section>
+
+          <section class="panel play-panel" aria-labelledby="wordDisplay">
+            <span class="word-icon" id="wordIcon" aria-hidden="true"></span>
+            <div class="word-display" id="wordDisplay" aria-label=""></div>
+            <label class="typing-label" id="typingInstruction" for="typingInput">Напечатай слово:</label>
+            <input class="typing-input" id="typingInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="typingInstruction feedback hintOutput">
+            <p class="feedback" id="feedback" aria-live="polite">Начинай печатать!</p>
+            <p class="hint-output" id="hintOutput" aria-live="polite"></p>
+            <div class="helper-actions">
+              <button class="hint-button" id="hintButton" type="button">💡 Подсказка</button>
+            </div>
+            <div class="keyboard" id="keyboard" aria-label="Экранная клавиатура"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen" id="resultScreen" aria-labelledby="resultTitle">
+        <div class="panel result-panel">
+          <div class="confetti" id="confetti" aria-hidden="true"></div>
+          <div class="result-robot" id="resultRobot" aria-hidden="true"></div>
+          <h2 id="resultTitle">Робот готов!</h2>
+          <p id="resultMessage">Ты напечатал 6 слов и собрал нового друга!</p>
+          <div class="result-stats">
+            <div class="stat"><span class="stat-value">6</span><span class="stat-label" data-i18n="wordsStat">слов</span></div>
+            <div class="stat"><span class="stat-value" id="mistakeResult">0</span><span class="stat-label" data-i18n="mistakesStat">ошибок</span></div>
+            <div class="stat"><span class="stat-value" id="cleanWordsResult">6</span><span class="stat-label" data-i18n="cleanWordsStat">без ошибок</span></div>
+          </div>
+          <div class="badge" id="resultBadge">🏆 Мастер печати</div>
+          <div class="result-actions">
+            <button class="primary-button" id="repeatButton" type="button">↻ Повторить тему</button>
+            <button class="secondary-button" id="themesButton" type="button">▦ Другая тема</button>
+            <button class="secondary-button" id="resultHomeButton" type="button">🏠 Главная</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="robotTemplate">
+    <svg class="robot" viewBox="0 0 240 310" role="img" aria-label="Дружелюбный робот">
+      <g class="robot-part legs">
+        <rect x="77" y="218" width="34" height="55" rx="13" fill="var(--robot-dark)" stroke="#26324b" stroke-width="5"/>
+        <rect x="129" y="218" width="34" height="55" rx="13" fill="var(--robot-dark)" stroke="#26324b" stroke-width="5"/>
+        <rect x="62" y="259" width="55" height="25" rx="12" fill="#ffb84d" stroke="#26324b" stroke-width="5"/>
+        <rect x="123" y="259" width="55" height="25" rx="12" fill="#ffb84d" stroke="#26324b" stroke-width="5"/>
+      </g>
+      <g class="robot-part body">
+        <rect x="61" y="126" width="118" height="105" rx="28" fill="var(--robot-main)" stroke="#26324b" stroke-width="6"/>
+        <rect x="82" y="151" width="76" height="55" rx="16" fill="#f7fbff" stroke="#26324b" stroke-width="5"/>
+        <circle cx="97" cy="219" r="5" fill="#26324b"/><circle cx="143" cy="219" r="5" fill="#26324b"/>
+        <text class="chest-symbol" x="120" y="190" text-anchor="middle" font-size="31">★</text>
+      </g>
+      <g class="robot-part left-arm">
+        <rect x="27" y="142" width="39" height="80" rx="18" fill="var(--robot-dark)" stroke="#26324b" stroke-width="6" transform="rotate(9 46 142)"/>
+        <circle cx="37" cy="219" r="17" fill="#ffb84d" stroke="#26324b" stroke-width="5"/>
+      </g>
+      <g class="robot-part right-arm">
+        <rect x="174" y="142" width="39" height="80" rx="18" fill="var(--robot-dark)" stroke="#26324b" stroke-width="6" transform="rotate(-9 194 142)"/>
+        <circle cx="203" cy="219" r="17" fill="#ffb84d" stroke="#26324b" stroke-width="5"/>
+      </g>
+      <g class="robot-part head">
+        <rect x="54" y="54" width="132" height="93" rx="31" fill="var(--robot-head)" stroke="#26324b" stroke-width="6"/>
+        <rect x="69" y="72" width="102" height="54" rx="23" fill="#26324b"/>
+        <g class="robot-eye"><circle cx="94" cy="96" r="11" fill="#82f4ff"/><circle cx="146" cy="96" r="11" fill="#82f4ff"/></g>
+        <path d="M101 116 Q120 130 139 116" fill="none" stroke="#82f4ff" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="60" cy="113" r="8" fill="#ff8091"/><circle cx="180" cy="113" r="8" fill="#ff8091"/>
+      </g>
+      <g class="robot-part antenna">
+        <path d="M120 56 V27" stroke="#26324b" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="120" cy="19" r="13" fill="#ffcf55" stroke="#26324b" stroke-width="5"/>
+      </g>
+    </svg>
+  </template>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const ROUND_LENGTH = 6;
+      const STORAGE_KEY = "robotWorkshopProgressV1";
+      const robotParts = ["body", "head", "left-arm", "right-arm", "legs", "antenna"];
+
+      const wordSets = {
+        ru: {
+          colors: [
+            { word: "красный", icon: "🔴" }, { word: "синий", icon: "🔵" },
+            { word: "зелёный", icon: "🟢" }, { word: "жёлтый", icon: "🟡" },
+            { word: "белый", icon: "⚪" }, { word: "чёрный", icon: "⚫" },
+            { word: "серый", icon: "🩶" }, { word: "розовый", icon: "🩷" },
+            { word: "голубой", icon: "🩵" }, { word: "оранжевый", icon: "🟠" }
+          ],
+          animals: [
+            { word: "кот", icon: "🐱" }, { word: "собака", icon: "🐶" },
+            { word: "лиса", icon: "🦊" }, { word: "волк", icon: "🐺" },
+            { word: "заяц", icon: "🐰" }, { word: "медведь", icon: "🐻" },
+            { word: "тигр", icon: "🐯" }, { word: "лев", icon: "🦁" },
+            { word: "слон", icon: "🐘" }, { word: "мышь", icon: "🐭" }
+          ],
+          school: [
+            { word: "ручка", icon: "🖊️" }, { word: "книга", icon: "📘" },
+            { word: "парта", icon: "🪑" }, { word: "школа", icon: "🏫" },
+            { word: "класс", icon: "👩‍🏫" }, { word: "доска", icon: "🟩" },
+            { word: "пенал", icon: "🧰" }, { word: "линейка", icon: "📏" },
+            { word: "тетрадь", icon: "📓" }, { word: "карандаш", icon: "✏️" }
+          ],
+          food: [
+            { word: "хлеб", icon: "🍞" }, { word: "сыр", icon: "🧀" },
+            { word: "суп", icon: "🥣" }, { word: "каша", icon: "🥣" },
+            { word: "яблоко", icon: "🍎" }, { word: "груша", icon: "🍐" },
+            { word: "банан", icon: "🍌" }, { word: "молоко", icon: "🥛" },
+            { word: "морковь", icon: "🥕" }, { word: "печенье", icon: "🍪" }
+          ],
+          transport: [
+            { word: "автобус", icon: "🚌" }, { word: "машина", icon: "🚗" },
+            { word: "поезд", icon: "🚆" }, { word: "самолёт", icon: "✈️" },
+            { word: "корабль", icon: "🚢" }, { word: "лодка", icon: "⛵" },
+            { word: "такси", icon: "🚕" }, { word: "метро", icon: "🚇" },
+            { word: "трамвай", icon: "🚋" }, { word: "велосипед", icon: "🚲" }
+          ]
+        },
+        en: {
+          colors: [
+            { word: "red", icon: "🔴" }, { word: "blue", icon: "🔵" },
+            { word: "green", icon: "🟢" }, { word: "yellow", icon: "🟡" },
+            { word: "white", icon: "⚪" }, { word: "black", icon: "⚫" },
+            { word: "gray", icon: "🩶" }, { word: "pink", icon: "🩷" },
+            { word: "purple", icon: "🟣" }, { word: "orange", icon: "🟠" }
+          ],
+          animals: [
+            { word: "cat", icon: "🐱" }, { word: "dog", icon: "🐶" },
+            { word: "fox", icon: "🦊" }, { word: "wolf", icon: "🐺" },
+            { word: "rabbit", icon: "🐰" }, { word: "bear", icon: "🐻" },
+            { word: "tiger", icon: "🐯" }, { word: "lion", icon: "🦁" },
+            { word: "elephant", icon: "🐘" }, { word: "mouse", icon: "🐭" }
+          ],
+          school: [
+            { word: "pen", icon: "🖊️" }, { word: "book", icon: "📘" },
+            { word: "desk", icon: "🪑" }, { word: "school", icon: "🏫" },
+            { word: "class", icon: "👩‍🏫" }, { word: "board", icon: "🟩" },
+            { word: "pencil", icon: "✏️" }, { word: "ruler", icon: "📏" },
+            { word: "notebook", icon: "📓" }, { word: "teacher", icon: "🧑‍🏫" }
+          ],
+          food: [
+            { word: "bread", icon: "🍞" }, { word: "cheese", icon: "🧀" },
+            { word: "soup", icon: "🥣" }, { word: "rice", icon: "🍚" },
+            { word: "apple", icon: "🍎" }, { word: "pear", icon: "🍐" },
+            { word: "banana", icon: "🍌" }, { word: "milk", icon: "🥛" },
+            { word: "carrot", icon: "🥕" }, { word: "cookie", icon: "🍪" }
+          ],
+          transport: [
+            { word: "bus", icon: "🚌" }, { word: "car", icon: "🚗" },
+            { word: "train", icon: "🚆" }, { word: "plane", icon: "✈️" },
+            { word: "ship", icon: "🚢" }, { word: "boat", icon: "⛵" },
+            { word: "taxi", icon: "🚕" }, { word: "metro", icon: "🚇" },
+            { word: "tram", icon: "🚋" }, { word: "bike", icon: "🚲" }
+          ]
+        }
+      };
+
+      const translations = {
+        ru: {
+          brand: "Мастерская роботов", home: "Главная", soundOn: "Звук", soundOff: "Без звука",
+          homeAria: "На главный экран", soundOnAria: "Выключить звук", soundOffAria: "Включить звук",
+          themeTitle: "Выбери тему", themeSubtitle: "Какие слова будем тренировать?", choose: "Играть →",
+          topic: "Тема", wordProgress: (n) => `Слово ${n} из ${ROUND_LENGTH}`,
+          robotProgress: (n) => `Твой робот: ${n} из ${ROUND_LENGTH} деталей`,
+          typeWord: "Напечатай слово:", startTyping: "Начинай печатать!", hint: "💡 Подсказка",
+          nextLetter: (letter) => `Следующая буква: ${letter.toUpperCase()}`,
+          success: ["Отлично!", "Верно!", "Так держать!", "Здорово!", "Получена новая деталь!"],
+          error: ["Попробуй ещё раз", "Почти получилось", "Посмотри на следующую букву"],
+          ready: "Робот готов!", resultMessage: "Ты напечатал 6 слов и собрал нового друга!",
+          wordsStat: "слов", mistakesStat: "ошибок", cleanWordsStat: "без ошибок",
+          repeat: "↻ Повторить тему", themes: "▦ Другая тема", resultHome: "🏠 Главная",
+          badges: ["🏆 Мастер печати", "🔧 Отличный механик", "💡 Старательный изобретатель"],
+          keyboard: "Экранная клавиатура", robotAlt: "Дружелюбный робот"
+        },
+        en: {
+          brand: "Robot Workshop", home: "Home", soundOn: "Sound", soundOff: "Muted",
+          homeAria: "Go to the home screen", soundOnAria: "Mute sound", soundOffAria: "Turn on sound",
+          themeTitle: "Choose a topic", themeSubtitle: "Which words shall we practise?", choose: "Play →",
+          topic: "Topic", wordProgress: (n) => `Word ${n} of ${ROUND_LENGTH}`,
+          robotProgress: (n) => `Your robot: ${n} of ${ROUND_LENGTH} parts`,
+          typeWord: "Type the word:", startTyping: "Start typing!", hint: "💡 Hint",
+          nextLetter: (letter) => `Next letter: ${letter.toUpperCase()}`,
+          success: ["Great!", "Correct!", "Well done!", "Awesome!", "New robot part unlocked!"],
+          error: ["Try again", "Almost there", "Check the next letter"],
+          ready: "Your robot is ready!", resultMessage: "You typed 6 words and built a new friend!",
+          wordsStat: "words", mistakesStat: "mistakes", cleanWordsStat: "without mistakes",
+          repeat: "↻ Play again", themes: "▦ Another topic", resultHome: "🏠 Home",
+          badges: ["🏆 Typing Master", "🔧 Great Mechanic", "💡 Hardworking Inventor"],
+          keyboard: "On-screen keyboard", robotAlt: "Friendly robot"
+        }
+      };
+
+      const themeInfo = {
+        colors: { icon: "🎨", ru: "Цвета", en: "Colors" },
+        animals: { icon: "🐾", ru: "Животные", en: "Animals" },
+        school: { icon: "🎒", ru: "Школа", en: "School" },
+        food: { icon: "🍎", ru: "Еда", en: "Food" },
+        transport: { icon: "🚲", ru: "Транспорт", en: "Transport" }
+      };
+
+      const keyboards = {
+        ru: ["ёйцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"],
+        en: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+      };
+
+      const state = {
+        language: "ru", theme: null, roundWords: [], currentWordIndex: 0,
+        typedPart: "", mistakes: 0, wordHadMistake: false, cleanWords: 0,
+        soundEnabled: true, inputLocked: false, robotVariant: {}, progress: null
+      };
+
+      const elements = {
+        screens: [...document.querySelectorAll(".screen")], startScreen: document.querySelector("#startScreen"),
+        themeScreen: document.querySelector("#themeScreen"), gameScreen: document.querySelector("#gameScreen"),
+        resultScreen: document.querySelector("#resultScreen"), homeButton: document.querySelector("#homeButton"),
+        soundButton: document.querySelector("#soundButton"), themeTitle: document.querySelector("#themeTitle"),
+        themeGrid: document.querySelector("#themeGrid"), gameTopic: document.querySelector("#gameTopic"),
+        progressLabel: document.querySelector("#progressLabel"), stars: document.querySelector("#stars"),
+        progressTrack: document.querySelector("#progressTrack"), progressFill: document.querySelector("#progressFill"),
+        robotLabel: document.querySelector("#robotLabel"), gameRobot: document.querySelector("#gameRobot"),
+        wordIcon: document.querySelector("#wordIcon"), wordDisplay: document.querySelector("#wordDisplay"),
+        typingInstruction: document.querySelector("#typingInstruction"), typingInput: document.querySelector("#typingInput"),
+        feedback: document.querySelector("#feedback"), hintOutput: document.querySelector("#hintOutput"),
+        hintButton: document.querySelector("#hintButton"), keyboard: document.querySelector("#keyboard"),
+        resultRobot: document.querySelector("#resultRobot"), resultTitle: document.querySelector("#resultTitle"),
+        resultMessage: document.querySelector("#resultMessage"), mistakeResult: document.querySelector("#mistakeResult"),
+        cleanWordsResult: document.querySelector("#cleanWordsResult"), resultBadge: document.querySelector("#resultBadge"),
+        repeatButton: document.querySelector("#repeatButton"), themesButton: document.querySelector("#themesButton"),
+        resultHomeButton: document.querySelector("#resultHomeButton"), confetti: document.querySelector("#confetti"),
+        robotTemplate: document.querySelector("#robotTemplate")
+      };
+
+      let audioContext = null;
+      let transitionTimer = null;
+
+      function loadProgress() {
+        const fallback = { language: "ru", soundEnabled: true, completedGames: 0, bestResults: {}, cleanWordsTotal: 0 };
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          state.progress = saved && typeof saved === "object" ? { ...fallback, ...saved } : fallback;
+        } catch {
+          state.progress = fallback;
+        }
+        state.language = state.progress.language === "en" ? "en" : "ru";
+        state.soundEnabled = state.progress.soundEnabled !== false;
+      }
+
+      function saveProgress() {
+        state.progress.language = state.language;
+        state.progress.soundEnabled = state.soundEnabled;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); } catch { /* Storage may be unavailable. */ }
+      }
+
+      function showScreen(target) {
+        elements.screens.forEach((screen) => screen.classList.toggle("active", screen === target));
+        elements.homeButton.hidden = target === elements.startScreen;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function createRobot(container, builtCount = 0, complete = false) {
+        container.replaceChildren(elements.robotTemplate.content.cloneNode(true));
+        const robot = container.querySelector(".robot");
+        robot.style.setProperty("--robot-main", state.robotVariant.main || "#6f82ff");
+        robot.style.setProperty("--robot-dark", state.robotVariant.dark || "#526dff");
+        robot.style.setProperty("--robot-head", state.robotVariant.head || "#8b9aff");
+        robot.setAttribute("aria-label", translations[state.language].robotAlt);
+        const symbol = robot.querySelector(".chest-symbol");
+        if (symbol) symbol.textContent = state.robotVariant.symbol || "★";
+        robotParts.slice(0, builtCount).forEach((part) => robot.querySelector(`.${part}`)?.classList.add("built"));
+        if (complete) robot.classList.add("complete");
+        return robot;
+      }
+
+      function randomRobot() {
+        const variants = [
+          { main: "#6f82ff", dark: "#526dff", head: "#8b9aff" },
+          { main: "#48c6a7", dark: "#22a486", head: "#6bdbc0" },
+          { main: "#ff8091", dark: "#e85f75", head: "#ff9daa" },
+          { main: "#9a7bea", dark: "#7654cc", head: "#b29af0" }
+        ];
+        state.robotVariant = { ...variants[Math.floor(Math.random() * variants.length)], symbol: ["★", "♥", "⚡", "●"][Math.floor(Math.random() * 4)] };
+      }
+
+      function showStartScreen() {
+        clearTimeout(transitionTimer);
+        state.inputLocked = true;
+        showScreen(elements.startScreen);
+      }
+
+      function selectLanguage(language) {
+        state.language = language;
+        state.progress.language = language;
+        saveProgress();
+        updateInterfaceLanguage();
+        showThemeScreen();
+      }
+
+      function updateInterfaceLanguage() {
+        const t = translations[state.language];
+        document.documentElement.lang = state.language;
+        document.title = t.brand;
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const value = t[node.dataset.i18n];
+          if (typeof value === "string") node.textContent = value;
+        });
+        elements.homeButton.setAttribute("aria-label", t.homeAria);
+        elements.themeTitle.textContent = t.themeTitle;
+        elements.typingInstruction.textContent = t.typeWord;
+        elements.hintButton.textContent = t.hint;
+        elements.keyboard.setAttribute("aria-label", t.keyboard);
+        elements.repeatButton.textContent = t.repeat;
+        elements.themesButton.textContent = t.themes;
+        elements.resultHomeButton.textContent = t.resultHome;
+        updateSoundButton();
+      }
+
+      function showThemeScreen() {
+        clearTimeout(transitionTimer);
+        state.inputLocked = true;
+        renderThemes();
+        showScreen(elements.themeScreen);
+      }
+
+      function renderThemes() {
+        const t = translations[state.language];
+        elements.themeGrid.replaceChildren();
+        Object.entries(themeInfo).forEach(([key, info]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "theme-card";
+          button.dataset.theme = key;
+          const icon = document.createElement("span");
+          icon.className = "theme-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = info.icon;
+          const name = document.createElement("span");
+          name.className = "theme-name";
+          name.textContent = info[state.language];
+          const go = document.createElement("span");
+          go.className = "theme-go";
+          go.textContent = t.choose;
+          button.append(icon, name, go);
+          button.setAttribute("aria-label", `${info[state.language]}. ${t.choose}`);
+          elements.themeGrid.append(button);
+        });
+      }
+
+      function selectRoundWords(words, count) {
+        const shuffled = [...words];
+        for (let i = shuffled.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, count);
+      }
+
+      function startGame(theme) {
+        clearTimeout(transitionTimer);
+        state.theme = theme;
+        state.roundWords = selectRoundWords(wordSets[state.language][theme], ROUND_LENGTH);
+        state.currentWordIndex = 0;
+        state.typedPart = "";
+        state.mistakes = 0;
+        state.wordHadMistake = false;
+        state.cleanWords = 0;
+        state.inputLocked = false;
+        randomRobot();
+        createRobot(elements.gameRobot, 0);
+        renderKeyboard();
+        showScreen(elements.gameScreen);
+        showCurrentWord();
+        updateProgress();
+      }
+
+      function getCurrentWord() { return state.roundWords[state.currentWordIndex]; }
+
+      function showCurrentWord() {
+        const item = getCurrentWord();
+        if (!item) return;
+        state.typedPart = "";
+        state.wordHadMistake = false;
+        state.inputLocked = false;
+        elements.typingInput.disabled = false;
+        elements.typingInput.value = "";
+        elements.wordIcon.textContent = item.icon;
+        elements.wordDisplay.setAttribute("aria-label", item.word);
+        renderWord();
+        setFeedback(translations[state.language].startTyping, "");
+        elements.hintOutput.textContent = "";
+        clearKeyHighlights();
+        requestAnimationFrame(() => elements.typingInput.focus());
+      }
+
+      function renderWord() {
+        const word = getCurrentWord()?.word || "";
+        const typed = document.createElement("span");
+        typed.className = "typed-part";
+        typed.textContent = word.slice(0, state.typedPart.length);
+        const remaining = document.createElement("span");
+        remaining.className = "remaining-part";
+        remaining.textContent = word.slice(state.typedPart.length);
+        elements.wordDisplay.replaceChildren(typed, remaining);
+      }
+
+      function normalize(value) { return value.trim().toLocaleLowerCase(state.language === "ru" ? "ru-RU" : "en-US"); }
+
+      function handleTyping() {
+        if (state.inputLocked) return;
+        const target = getCurrentWord().word.toLocaleLowerCase(state.language === "ru" ? "ru-RU" : "en-US");
+        const entered = normalize(elements.typingInput.value);
+        if (target.startsWith(entered)) {
+          state.typedPart = entered;
+          elements.typingInput.value = entered;
+          elements.typingInput.classList.remove("input-error");
+          renderWord();
+          elements.hintOutput.textContent = "";
+          clearKeyHighlights();
+          if (entered === target) completeWord();
+          return;
+        }
+        state.mistakes += 1;
+        state.wordHadMistake = true;
+        elements.typingInput.value = state.typedPart;
+        elements.typingInput.classList.remove("input-error");
+        void elements.typingInput.offsetWidth;
+        elements.typingInput.classList.add("input-error");
+        setFeedback(randomFrom(translations[state.language].error), "error");
+        playErrorSound();
+      }
+
+      function typeVirtualCharacter(character) {
+        if (state.inputLocked) return;
+        elements.typingInput.focus();
+        elements.typingInput.value = `${state.typedPart}${character}`;
+        handleTyping();
+        animateKey(character);
+      }
+
+      function completeWord() {
+        if (state.inputLocked) return;
+        state.inputLocked = true;
+        elements.typingInput.disabled = true;
+        if (!state.wordHadMistake) state.cleanWords += 1;
+        setFeedback(randomFrom(translations[state.language].success), "success");
+        playSuccessSound();
+        addRobotPart();
+        state.currentWordIndex += 1;
+        updateProgress();
+        transitionTimer = setTimeout(() => {
+          if (state.currentWordIndex >= ROUND_LENGTH) finishGame();
+          else showCurrentWord();
+        }, 850);
+      }
+
+      function addRobotPart() {
+        const part = robotParts[state.currentWordIndex];
+        elements.gameRobot.querySelector(`.${part}`)?.classList.add("built");
+      }
+
+      function updateProgress() {
+        const completed = state.currentWordIndex;
+        const shownWord = Math.min(completed + 1, ROUND_LENGTH);
+        const t = translations[state.language];
+        elements.gameTopic.textContent = `${t.topic}: ${themeInfo[state.theme]?.[state.language] || ""}`;
+        elements.progressLabel.textContent = t.wordProgress(shownWord);
+        elements.robotLabel.textContent = t.robotProgress(completed);
+        elements.stars.textContent = `${"★".repeat(completed)}${"☆".repeat(ROUND_LENGTH - completed)}`;
+        elements.progressTrack.setAttribute("aria-valuenow", String(completed));
+        elements.progressFill.style.width = `${(completed / ROUND_LENGTH) * 100}%`;
+      }
+
+      function showHint() {
+        if (state.inputLocked) return;
+        const nextLetter = getCurrentWord().word[state.typedPart.length];
+        if (!nextLetter) return;
+        elements.hintOutput.textContent = translations[state.language].nextLetter(nextLetter);
+        clearKeyHighlights();
+        const key = elements.keyboard.querySelector(`[data-key="${CSS.escape(nextLetter.toLocaleLowerCase())}"]`);
+        key?.classList.add("next-key");
+        elements.typingInput.focus();
+      }
+
+      function renderKeyboard() {
+        elements.keyboard.replaceChildren();
+        keyboards[state.language].forEach((letters, rowIndex) => {
+          const row = document.createElement("div");
+          row.className = "keyboard-row";
+          [...letters].forEach((letter) => {
+            const key = document.createElement("button");
+            key.type = "button";
+            key.className = "key";
+            key.dataset.key = letter;
+            key.textContent = letter.toLocaleUpperCase(state.language === "ru" ? "ru-RU" : "en-US");
+            key.setAttribute("aria-label", key.textContent);
+            row.append(key);
+          });
+          if (rowIndex === keyboards[state.language].length - 1) {
+            const backspace = document.createElement("button");
+            backspace.type = "button";
+            backspace.className = "key backspace";
+            backspace.dataset.action = "backspace";
+            backspace.textContent = "⌫";
+            backspace.setAttribute("aria-label", state.language === "ru" ? "Удалить букву" : "Delete a letter");
+            row.append(backspace);
+          }
+          elements.keyboard.append(row);
+        });
+      }
+
+      function virtualBackspace() {
+        if (state.inputLocked || !state.typedPart) return;
+        state.typedPart = state.typedPart.slice(0, -1);
+        elements.typingInput.value = state.typedPart;
+        renderWord();
+        elements.typingInput.focus();
+      }
+
+      function animateKey(keyName) {
+        const key = elements.keyboard.querySelector(`[data-key="${CSS.escape(keyName.toLocaleLowerCase())}"]`);
+        if (!key) return;
+        key.classList.add("active");
+        setTimeout(() => key.classList.remove("active"), 120);
+      }
+
+      function clearKeyHighlights() { elements.keyboard.querySelectorAll(".next-key").forEach((key) => key.classList.remove("next-key")); }
+      function setFeedback(message, type) { elements.feedback.textContent = message; elements.feedback.className = `feedback ${type}`.trim(); }
+      function randomFrom(items) { return items[Math.floor(Math.random() * items.length)]; }
+
+      function finishGame() {
+        state.inputLocked = true;
+        const t = translations[state.language];
+        state.progress.completedGames += 1;
+        state.progress.cleanWordsTotal += state.cleanWords;
+        const resultKey = `${state.language}-${state.theme}`;
+        const previousBest = state.progress.bestResults[resultKey];
+        if (typeof previousBest !== "number" || state.mistakes < previousBest) state.progress.bestResults[resultKey] = state.mistakes;
+        saveProgress();
+        createRobot(elements.resultRobot, ROUND_LENGTH, true);
+        elements.resultTitle.textContent = t.ready;
+        elements.resultMessage.textContent = t.resultMessage;
+        elements.mistakeResult.textContent = String(state.mistakes);
+        elements.cleanWordsResult.textContent = String(state.cleanWords);
+        elements.resultBadge.textContent = state.mistakes === 0 ? t.badges[0] : state.mistakes <= 3 ? t.badges[1] : t.badges[2];
+        makeConfetti();
+        showScreen(elements.resultScreen);
+        playFinishSound();
+        elements.repeatButton.focus();
+      }
+
+      function makeConfetti() {
+        const colors = ["#526dff", "#ffb84d", "#38b86b", "#ef6a6a", "#9a7bea"];
+        elements.confetti.replaceChildren();
+        for (let i = 0; i < 34; i += 1) {
+          const piece = document.createElement("i");
+          piece.className = "confetti-piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = `${Math.random() * 2.4}s`;
+          piece.style.animationDuration = `${2 + Math.random() * 1.4}s`;
+          elements.confetti.append(piece);
+        }
+      }
+
+      function updateSoundButton() {
+        const t = translations[state.language];
+        elements.soundButton.firstChild.textContent = state.soundEnabled ? "🔊 " : "🔇 ";
+        const label = elements.soundButton.querySelector(".button-text");
+        label.textContent = state.soundEnabled ? t.soundOn : t.soundOff;
+        elements.soundButton.setAttribute("aria-label", state.soundEnabled ? t.soundOnAria : t.soundOffAria);
+        elements.soundButton.setAttribute("aria-pressed", String(!state.soundEnabled));
+      }
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundButton();
+        saveProgress();
+        if (state.soundEnabled) playTone(520, 0.08, 0.035);
+      }
+
+      function getAudioContext() {
+        if (!audioContext) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioContext = new AudioContextClass();
+        }
+        if (audioContext.state === "suspended") audioContext.resume();
+        return audioContext;
+      }
+
+      function playTone(frequency, duration, volume = 0.04, delay = 0, type = "sine") {
+        if (!state.soundEnabled) return;
+        const context = getAudioContext();
+        if (!context) return;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const start = context.currentTime + delay;
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.02);
+      }
+
+      function playSuccessSound() { playTone(620, 0.14, 0.035); playTone(820, 0.18, 0.035, 0.1); }
+      function playErrorSound() { playTone(210, 0.11, 0.018, 0, "triangle"); }
+      function playFinishSound() { [523, 659, 784, 1047].forEach((note, index) => playTone(note, 0.24, 0.035, index * 0.13)); }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-language]").forEach((button) => button.addEventListener("click", () => selectLanguage(button.dataset.language)));
+        elements.themeGrid.addEventListener("click", (event) => {
+          const card = event.target.closest("[data-theme]");
+          if (card) startGame(card.dataset.theme);
+        });
+        elements.typingInput.addEventListener("input", handleTyping);
+        elements.typingInput.addEventListener("keydown", (event) => animateKey(event.key));
+        elements.keyboard.addEventListener("click", (event) => {
+          const key = event.target.closest(".key");
+          if (!key) return;
+          if (key.dataset.action === "backspace") virtualBackspace();
+          else if (key.dataset.key) typeVirtualCharacter(key.dataset.key);
+        });
+        elements.hintButton.addEventListener("click", showHint);
+        elements.soundButton.addEventListener("click", toggleSound);
+        elements.homeButton.addEventListener("click", showStartScreen);
+        elements.resultHomeButton.addEventListener("click", showStartScreen);
+        elements.themesButton.addEventListener("click", showThemeScreen);
+        elements.repeatButton.addEventListener("click", () => startGame(state.theme));
+        document.addEventListener("pointerdown", () => { if (state.soundEnabled) getAudioContext(); }, { once: true });
+      }
+
+      function init() {
+        loadProgress();
+        randomRobot();
+        createRobot(document.querySelector("#startRobot"), ROUND_LENGTH, true);
+        updateInterfaceLanguage();
+        bindEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
